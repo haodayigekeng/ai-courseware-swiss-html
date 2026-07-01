@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>少儿美术课件 AI 提效样板包</title>
+  <style>
+    :root {
+      --black: #101010;
+      --ink: #232323;
+      --muted: #707070;
+      --line: #d8d8d8;
+      --soft: #f4f4f4;
+      --red: #ffd400;
+      --white: #fff;
+      --page-x: clamp(22px, 5.4vw, 72px);
+      --top: clamp(24px, 5vw, 56px);
+      --font: "Gotham", "Gotham SSm", "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--white);
+    }
+
+    body {
+      margin: 0;
+      color: var(--black);
+      font-family: var(--font);
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, rgba(16, 16, 16, .045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 16, 16, .035) 1px, transparent 1px);
+      background-size: calc((100vw - var(--page-x) * 2) / 12) 56px;
+      background-position: var(--page-x) 0;
+      opacity: .52;
+      z-index: 0;
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      z-index: 30;
+      background: transparent;
+    }
+
+    .progress span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      background: var(--red);
+      transition: width .22s ease;
+    }
+
+    .hud {
+      position: fixed;
+      right: clamp(18px, 3.8vw, 46px);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: grid;
+      gap: 8px;
+    }
+
+    .hud button {
+      width: 34px;
+      height: 26px;
+      border: 0;
+      border-top: 1px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      font: 300 11px/1 var(--font);
+      cursor: pointer;
+      text-align: right;
+      padding: 0;
+      transition: color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .hud button:hover,
+    .hud button.active {
+      color: var(--red);
+      border-color: var(--red);
+      transform: translateX(-6px);
+    }
+
+    .deck {
+      position: relative;
+      z-index: 1;
+    }
+
+    .slide {
+      min-height: 100vh;
+      padding: var(--top) var(--page-x) 44px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      border-bottom: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 70px 1fr auto;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 2px solid var(--black);
+      padding-bottom: 14px;
+      min-height: 42px;
+    }
+
+    .num {
+      color: var(--red);
+      font-weight: 800;
+      font-size: clamp(18px, 2vw, 24px);
+    }
+
+    .section {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      justify-self: end;
+    }
+
+    .footer {
+      color: var(--muted);
+      font-size: 13px;
+      border-top: 1px solid transparent;
+      padding-top: 14px;
+    }
+
+    h1, h2, h3, p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 820px;
+      font-size: clamp(54px, 8.2vw, 112px);
+      line-height: .96;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      max-width: 1040px;
+      font-size: clamp(34px, 5.4vw, 72px);
+      line-height: 1.05;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 880px;
+      margin-top: clamp(24px, 4.2vw, 56px);
+      color: var(--muted);
+      font-size: clamp(20px, 2.2vw, 30px);
+      line-height: 1.35;
+      font-weight: 500;
+    }
+
+    .content {
+      align-self: center;
+      padding: 44px 0 28px;
+    }
+
+    .cover .content {
+      align-self: stretch;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(160px, 310px);
+      align-items: center;
+      gap: clamp(28px, 6vw, 80px);
+    }
+
+    .cover-no {
+      color: var(--red);
+      font-size: clamp(76px, 13vw, 170px);
+      line-height: .8;
+      font-weight: 900;
+      justify-self: end;
+    }
+
+    .redline {
+      color: var(--red);
+      margin-top: 34px;
+      font-size: clamp(24px, 2.8vw, 38px);
+      font-weight: 900;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(24px, 7vw, 92px);
+      margin-top: clamp(46px, 8vw, 86px);
+      max-width: 980px;
+    }
+
+    .metric {
+      border-top: 2px solid var(--black);
+      padding-top: 22px;
+    }
+
+    .metric strong {
+      color: var(--red);
+      font-size: clamp(48px, 7vw, 92px);
+      line-height: .9;
+      display: block;
+      font-weight: 900;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.35;
+      display: block;
+      margin-top: 18px;
+    }
+
+    .statement {
+      margin-top: clamp(42px, 7vw, 80px);
+      max-width: 920px;
+      border-top: 1px solid var(--line);
+      padding-top: 26px;
+      font-size: clamp(24px, 3.2vw, 42px);
+      line-height: 1.18;
+      font-weight: 900;
+    }
+
+    .case-table {
+      margin-top: clamp(34px, 5vw, 58px);
+      max-width: 1120px;
+      border-top: 1px solid var(--black);
+    }
+
+    .case-row {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 30px;
+      border-bottom: 1px solid var(--line);
+      padding: 17px 0;
+      transform: translateY(18px);
+      opacity: 0;
+      transition: opacity .55s ease, transform .55s ease;
+      transition-delay: calc(var(--i) * 70ms);
+    }
+
+    .slide.is-visible .case-row {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .case-row b {
+      color: var(--red);
+      font-size: 18px;
+    }
+
+    .case-row span {
+      font-size: clamp(20px, 2vw, 29px);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+
+    .evidence-grid,
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(22px, 4.8vw, 70px);
+      margin-top: clamp(44px, 7vw, 86px);
+      max-width: 1120px;
+    }
+
+    .evidence,
+    .price-card {
+      border-top: 2px solid var(--black);
+      padding-top: 22px;
+      min-height: 210px;
+      cursor: pointer;
+      transition: transform .22s ease, border-color .22s ease;
+    }
+
+    .evidence:hover,
+    .price-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--red);
+    }
+
+    .evidence .idx,
+    .price-card .idx {
+      color: var(--red);
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .evidence h3,
+    .price-card h3 {
+      margin-top: 28px;
+      font-size: clamp(23px, 2.4vw, 32px);
+      line-height: 1.08;
+      font-weight: 900;
+    }
+
+    .evidence p,
+    .price-card p {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.36;
+    }
+
+    .focus-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(190px, 280px);
+      gap: clamp(30px, 7vw, 96px);
+      align-items: center;
+      max-width: 1120px;
+      margin-top: clamp(44px, 6vw, 72px);
+    }
+
+    .bullets {
+      display: grid;
+      gap: 24px;
+    }
+
+    .bullet {
+      display: grid;
+      grid-template-columns: 14px 1fr;
+      gap: 20px;
+      align-items: start;
+      font-size: clamp(22px, 2.4vw, 34px);
+      line-height: 1.22;
+      font-weight: 850;
+    }
+
+    .bullet::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      margin-top: .38em;
+      background: var(--red);
+      display: block;
+    }
+
+    .focus-block {
+      aspect-ratio: 1;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: var(--white);
+      transition: transform .35s ease;
+      isolation: isolate;
+    }
+
+    .focus-block:hover {
+      transform: scale(1.03);
+    }
+
+    .focus-dot {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--red);
+      z-index: 1;
+      animation: dotExpand 5.2s cubic-bezier(.7, 0, .2, 1) infinite;
+      transform-origin: center;
+    }
+
+    .magnifier {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border: 8px solid var(--black);
+      border-radius: 999px;
+      z-index: 3;
+      transform: translate(-86px, -72px) scale(.72);
+      animation: magnifyFocus 5.2s cubic-bezier(.7, 0, .2, 1) infinite;
+    }
+
+    .magnifier::after {
+      content: "";
+      position: absolute;
+      width: 66px;
+      height: 8px;
+      background: var(--black);
+      border-radius: 999px;
+      right: -48px;
+      bottom: -24px;
+      transform: rotate(45deg);
+      transform-origin: left center;
+    }
+
+    .focus-copy {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: focusText 5.2s ease infinite;
+    }
+
+    .focus-copy b,
+    .focus-copy span {
+      display: block;
+      font-weight: 950;
+      line-height: 1.02;
+      color: var(--black);
+    }
+
+    .focus-copy b {
+      font-size: clamp(34px, 4.6vw, 58px);
+      text-transform: lowercase;
+    }
+
+    .focus-copy span {
+      margin-top: 18px;
+      font-size: clamp(26px, 3.5vw, 44px);
+    }
+
+    @keyframes magnifyFocus {
+      0% { opacity: 0; transform: translate(-140px, -110px) scale(.52); }
+      12% { opacity: 1; transform: translate(-86px, -72px) scale(.72); }
+      34% { opacity: 1; transform: translate(0, 0) scale(1); }
+      46% { opacity: 0; transform: translate(0, 0) scale(1.18); }
+      100% { opacity: 0; transform: translate(0, 0) scale(1.18); }
+    }
+
+    @keyframes dotExpand {
+      0%, 30% { transform: scale(1); }
+      54%, 100% { transform: scale(12); }
+    }
+
+    @keyframes focusText {
+      0%, 48% { opacity: 0; transform: translateY(14px); }
+      62%, 88% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-8px); }
+    }
+
+    body,
+    body * {
+      font-weight: 300 !important;
+    }
+
+    .icp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px 70px;
+      margin-top: clamp(42px, 6vw, 74px);
+      max-width: 1120px;
+    }
+
+    .icp {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      align-items: start;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 23px;
+    }
+
+    .icp b {
+      color: var(--red);
+      font-size: 22px;
+    }
+
+    .icp span {
+      font-size: clamp(24px, 2.6vw, 38px);
+      font-weight: 900;
+      line-height: 1.12;
+    }
+
+    .channel-list,
+    .question-list {
+      margin-top: clamp(36px, 5.5vw, 64px);
+      max-width: 1060px;
+      border-top: 1px solid var(--line);
+    }
+
+    .channel,
+    .question {
+      display: grid;
+      grid-template-columns: 80px 320px 1fr;
+      gap: 28px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      transition: background .18s ease, padding-left .18s ease;
+      cursor: default;
+    }
+
+    .channel:hover,
+    .question:hover {
+      background: var(--soft);
+      padding-left: 16px;
+    }
+
+    .channel b,
+    .question b {
+      color: var(--red);
+      font-size: 22px;
+    }
+
+    .channel strong,
+    .question strong {
+      font-size: clamp(24px, 2.5vw, 34px);
+      line-height: 1.08;
+    }
+
+    .channel span,
+    .question span {
+      color: var(--muted);
+      font-size: clamp(18px, 1.8vw, 25px);
+      line-height: 1.22;
+    }
+
+    .offer {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+      gap: clamp(34px, 7vw, 94px);
+      align-items: start;
+      margin-top: clamp(38px, 6vw, 72px);
+      max-width: 1120px;
+    }
+
+    .offer h3 {
+      color: var(--red);
+      font-size: clamp(30px, 4vw, 54px);
+      line-height: 1.06;
+      font-weight: 900;
+    }
+
+    .offer-items {
+      margin-top: 28px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .offer-item {
+      display: grid;
+      grid-template-columns: 12px 1fr;
+      gap: 18px;
+      font-size: clamp(20px, 2.1vw, 30px);
+      font-weight: 800;
+      align-items: center;
+    }
+
+    .offer-item::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      background: var(--red);
+    }
+
+    .offer-side {
+      border-left: 2px solid var(--black);
+      padding-left: 48px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .big {
+      font-size: clamp(42px, 5.6vw, 80px);
+      font-weight: 900;
+      line-height: 1;
+      margin-bottom: 36px;
+    }
+
+    .big.red {
+      color: var(--red);
+      font-size: clamp(36px, 4.6vw, 64px);
+    }
+
+    .question-list .question {
+      grid-template-columns: 80px 1fr;
+    }
+
+    .question strong {
+      font-size: clamp(22px, 2.5vw, 36px);
+      font-weight: 850;
+    }
+
+    .roadmap {
+      margin-top: clamp(42px, 6vw, 72px);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 42px 62px;
+      max-width: 1120px;
+    }
+
+    .step {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 24px;
+      min-height: 122px;
+      transition: transform .22s ease, border-color .22s ease;
+    }
+
+    .step:hover {
+      transform: translateY(-6px);
+      border-color: var(--red);
+    }
+
+    .step b {
+      color: var(--red);
+      font-size: 36px;
+      margin-right: 20px;
+      font-weight: 900;
+      vertical-align: top;
+    }
+
+    .step span {
+      display: inline-block;
+      width: calc(100% - 70px);
+      font-size: clamp(22px, 2.3vw, 32px);
+      line-height: 1.18;
+      font-weight: 900;
+    }
+
+    .quote {
+      margin-top: clamp(54px, 8vw, 94px);
+      max-width: 1050px;
+      border-left: 14px solid var(--red);
+      padding: 26px 0 26px clamp(24px, 4vw, 56px);
+      font-size: clamp(34px, 5vw, 70px);
+      line-height: 1.18;
+      font-weight: 900;
+    }
+
+    .hint {
+      position: fixed;
+      left: var(--page-x);
+      bottom: 18px;
+      z-index: 21;
+      color: var(--muted);
+      font-size: 12px;
+      background: rgba(255,255,255,.8);
+      padding: 8px 0;
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity .7s ease, transform .7s ease;
+    }
+
+    .slide.is-visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .delay-1 { transition-delay: .1s; }
+    .delay-2 { transition-delay: .2s; }
+    .delay-3 { transition-delay: .3s; }
+
+    .float {
+      animation: float 5s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @media (max-width: 900px) {
+      body::before { background-size: 64px 56px; }
+      .hud { display: none; }
+      .slide { min-height: 100svh; padding-bottom: 56px; }
+      .topbar { grid-template-columns: 52px 1fr auto; gap: 12px; }
+      .cover .content,
+      .focus-layout,
+      .offer {
+        grid-template-columns: 1fr;
+      }
+      .cover-no {
+        justify-self: start;
+        font-size: 90px;
+      }
+      .metrics,
+      .evidence-grid,
+      .price-grid,
+      .icp-grid,
+      .roadmap {
+        grid-template-columns: 1fr;
+      }
+      .channel,
+      .question {
+        grid-template-columns: 56px 1fr;
+        gap: 16px;
+      }
+      .channel span {
+        grid-column: 2;
+      }
+      .case-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .offer-side {
+        border-left: 0;
+        border-top: 2px solid var(--black);
+        padding-left: 0;
+        padding-top: 28px;
+      }
+      .hint { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <nav class="hud" aria-label="章节导航" id="hud"></nav>
+  <div class="hint">点击右侧编号或使用 ↑ ↓ / ← → 翻页</div>
+
+  <main class="deck">
+    <section class="slide cover" id="s1" data-title="封面">
+      <div class="topbar"><span></span><span></span><span></span></div>
+      <div class="content">
+        <div>
+          <h1 class="reveal">少儿美术课件<br>AI 提效样板包</h1>
+          <p class="redline reveal delay-1">从单个案例到可复制销售产品</p>
+          <p class="lead reveal delay-2">瑞士风销售提案 / 面向少儿美术、艺术培训、素质教育机构</p>
+        </div>
+        <div class="cover-no reveal delay-3 float">01</div>
+      </div>
+      <div class="footer">Case packaging / Pilot offer / Acquisition route</div>
+    </section>
+
+    <section class="slide" id="s2" data-title="策略">
+      <div class="topbar"><b class="num">02</b><span></span><span class="section">Strategy</span></div>
+      <div class="content">
+        <h2 class="reveal">先做可销售样板包，再围绕相似客户复制</h2>
+        <p class="lead reveal delay-1">不要立刻泛化到所有门店；先把第一个场景打穿。</p>
+        <div class="metrics reveal delay-2">
+          <div class="metric"><strong data-count="3">0</strong><span>先完成可展示案例</span></div>
+          <div class="metric"><strong data-count="1">0</strong><span>锁定一个细分行业</span></div>
+          <div class="metric"><strong data-count="10">0</strong><span>天交付试点包</span></div>
+        </div>
+        <p class="statement reveal delay-3">核心判断：复制成本最低的客户，来自与你第一个案例最相似的机构。</p>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s3" data-title="案例页">
+      <div class="topbar"><b class="num">03</b><span></span><span class="section">Case Page</span></div>
+      <div class="content">
+        <h2 class="reveal">每个案例沉淀成一页：讲老板听得懂的结果</h2>
+        <p class="lead reveal delay-1">案例页不是炫技术，而是把时间、流程、影响说清楚。</p>
+        <div class="case-table">
+          <div class="case-row" style="--i:0"><b>原痛点</b><span>老师每周花大量时间找资料、做课件</span></div>
+          <div class="case-row" style="--i:1"><b>原流程</b><span>找参考 → 改模板 → 排版 → 校对 → 上课</span></div>
+          <div class="case-row" style="--i:2"><b>新流程</b><span>填写课程需求 → AI 生成结构 → 自动进入模板 → 老师微调</span></div>
+          <div class="case-row" style="--i:3"><b>结果</b><span>一套课件从 X 小时缩短到 X 分钟</span></div>
+          <div class="case-row" style="--i:4"><b>影响</b><span>时间回到教学、家长沟通、续费维护</span></div>
+          <div class="case-row" style="--i:5"><b>可复制点</b><span>适用于少儿美术 / 艺术培训 / 素质教育机构</span></div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s4" data-title="证据">
+      <div class="topbar"><b class="num">04</b><span></span><span class="section">Evidence</span></div>
+      <div class="content">
+        <h2 class="reveal">三个证据，比 PPT 好看更重要</h2>
+        <p class="lead reveal delay-1">真实证据会把“AI 工具”转换成“经营结果”。</p>
+        <div class="evidence-grid reveal delay-2">
+          <article class="evidence"><div class="idx">01</div><h3>前后对比数据</h3><p>节省了多少时间<br>一套课件从 X 小时到 X 分钟</p></article>
+          <article class="evidence"><div class="idx">02</div><h3>客户反馈原话</h3><p>校长或老师一句评价<br>越具体，越能成交</p></article>
+          <article class="evidence"><div class="idx">03</div><h3>样板截图 / 演示</h3><p>让别人一眼看懂<br>你到底做了什么</p></article>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s5" data-title="细分行业">
+      <div class="topbar"><b class="num">05</b><span></span><span class="section">Niche</span></div>
+      <div class="content">
+        <h2 class="reveal">下一批客户：少儿美术 / 艺术培训 / 素质教育机构</h2>
+        <p class="lead reveal delay-1">第一个案例就在这里，行业语言和交付场景已经被验证。</p>
+        <div class="focus-layout reveal delay-2">
+          <div class="bullets">
+            <div class="bullet">班型、课件、老师、家长沟通、招生内容都高度相似</div>
+            <div class="bullet">复制成本低：模板、提示词、交付流程可以复用</div>
+            <div class="bullet">老板能直接感知价值：省老师时间，提升课程标准化</div>
+          </div>
+          <div class="focus-block" aria-label="focus 先聚焦，在扩展">
+            <div class="focus-dot"></div>
+            <div class="magnifier" aria-hidden="true"></div>
+            <div class="focus-copy">
+              <b>focus</b>
+              <span>先聚焦<br>在扩展</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s6" data-title="客户画像">
+      <div class="topbar"><b class="num">06</b><span></span><span class="section">ICP</span></div>
+      <div class="content">
+        <h2 class="reveal">目标客户画像</h2>
+        <p class="lead reveal delay-1">先找校长亲自管运营、但没有专职教研或设计团队的机构。</p>
+        <div class="icp-grid reveal delay-2">
+          <div class="icp"><b>01</b><span>3-10 个老师</span></div>
+          <div class="icp"><b>02</b><span>有固定课程体系</span></div>
+          <div class="icp"><b>03</b><span>每周持续做课件 / 活动内容</span></div>
+          <div class="icp"><b>04</b><span>校长亲自管运营</span></div>
+          <div class="icp"><b>05</b><span>没有专职教研或设计团队</span></div>
+          <div class="icp"><b>06</b><span>愿意为省时间和标准化付费</span></div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s7" data-title="渠道">
+      <div class="topbar"><b class="num">07</b><span></span><span class="section">Channels</span></div>
+      <div class="content">
+        <h2 class="reveal">低成本、高信任的获客渠道</h2>
+        <p class="lead reveal delay-1">优先从转介绍和本地可见机构开始，而不是大范围陌生投放。</p>
+        <div class="channel-list reveal delay-2">
+          <div class="channel"><b>01</b><strong>熟人转介绍</strong><span>让第一个校长介绍 2-3 个同行校长</span></div>
+          <div class="channel"><b>02</b><strong>大众点评 / 高德 / 小红书</strong><span>搜少儿美术、儿童画室、创意美术、艺术培训</span></div>
+          <div class="channel"><b>03</b><strong>小红书私信 / 微信沟通</strong><span>指出具体耗时问题，再展示一个样例</span></div>
+          <div class="channel"><b>04</b><strong>本地教育机构社群</strong><span>不发广告，发案例复盘</span></div>
+          <div class="channel"><b>05</b><strong>老师 / 校长个人 IP</strong><span>从内容判断是否缺课件、文案、运营素材</span></div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s8" data-title="试点包">
+      <div class="topbar"><b class="num">08</b><span></span><span class="section">Offer</span></div>
+      <div class="content">
+        <h2 class="reveal">不要卖大方案，先卖一个试点包</h2>
+        <p class="lead reveal delay-1">第一次对外成交，目标是验证付费和拿案例。</p>
+        <div class="offer reveal delay-2">
+          <div>
+            <h3>少儿美术课件 AI 提效试点包</h3>
+            <div class="offer-items">
+              <div class="offer-item">1 次流程访谈</div>
+              <div class="offer-item">3 套课件样板</div>
+              <div class="offer-item">1 套课件生成模板</div>
+              <div class="offer-item">1 份老师使用说明</div>
+              <div class="offer-item">1 次反馈优化</div>
+            </div>
+          </div>
+          <div class="offer-side">
+            <div class="label">周期</div>
+            <div class="big">7-10 天</div>
+            <div class="label">试点价</div>
+            <div class="big red">999-2999 元</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s9" data-title="升级">
+      <div class="topbar"><b class="num">09</b><span></span><span class="section">Upsell</span></div>
+      <div class="content">
+        <h2 class="reveal">客户认可后，再升级成月度合作或专属工具</h2>
+        <p class="lead reveal delay-1">先成交轻量试点，再根据交付深度提升客单价。</p>
+        <div class="price-grid reveal delay-2">
+          <article class="price-card"><div class="idx">01</div><h3>试点包</h3><p>7-10 天<br>999-2999 元</p></article>
+          <article class="price-card"><div class="idx">02</div><h3>月度课件包</h3><p>每月 12-20 套课件初稿<br>3000-8000 元 / 月</p></article>
+          <article class="price-card"><div class="idx">03</div><h3>机构专属工具</h3><p>一次性搭建<br>1-3 万元</p></article>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s10" data-title="诊断">
+      <div class="topbar"><b class="num">10</b><span></span><span class="section">Diagnosis</span></div>
+      <div class="content">
+        <h2 class="reveal">问客户的不是“要不要 AI”，而是时间值多少钱</h2>
+        <p class="lead reveal delay-1">把对话从工具价格拉到经营价值。</p>
+        <div class="question-list reveal delay-2">
+          <div class="question"><b>Q1</b><strong>老师每周要做几套课件？</strong></div>
+          <div class="question"><b>Q2</b><strong>一套课件平均花多久？</strong></div>
+          <div class="question"><b>Q3</b><strong>谁负责做？还有哪些本职工作？</strong></div>
+          <div class="question"><b>Q4</b><strong>课件质量不稳定会带来什么问题？</strong></div>
+          <div class="question"><b>Q5</b><strong>家长能不能感受到课程体系？</strong></div>
+          <div class="question"><b>Q6</b><strong>如果每周帮老师省 5-10 小时，你觉得值多少钱？</strong></div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s11" data-title="路线">
+      <div class="topbar"><b class="num">11</b><span></span><span class="section">Roadmap</span></div>
+      <div class="content">
+        <h2 class="reveal">建议获客顺序</h2>
+        <p class="lead reveal delay-1">用 30 天跑出可展示案例、付费试点和一个月度合作机会。</p>
+        <div class="roadmap reveal delay-2">
+          <div class="step"><b>1</b><span>第一个校长做深，拿真实案例</span></div>
+          <div class="step"><b>2</b><span>让她转介绍 2 家同行</span></div>
+          <div class="step"><b>3</b><span>同城找 20 家，筛出 5 家约聊</span></div>
+          <div class="step"><b>4</b><span>用试点包成交 2-3 家</span></div>
+          <div class="step"><b>5</b><span>筛出 1 家做月度合作</span></div>
+          <div class="step"><b>6</b><span>再考虑工具化和扩大行业</span></div>
+        </div>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+
+    <section class="slide" id="s12" data-title="金句">
+      <div class="topbar"><b class="num">12</b><span></span><span class="section">Closing</span></div>
+      <div class="content">
+        <h2 class="reveal">现在最重要的，是拿到一句有力量的话。</h2>
+        <blockquote class="quote reveal delay-1">“我们原来做一套课件要 3 小时，现在 30 分钟能出初稿，老师终于不用把晚上时间都花在 PPT 上了。”</blockquote>
+        <p class="lead reveal delay-2">这句话 + 截图 + 前后流程对比，就是下一批客户的销售入口。</p>
+      </div>
+      <div class="footer">Swiss proposal deck / AI courseware productivity</div>
+    </section>
+  </main>
+
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    const hud = document.getElementById("hud");
+    const bar = document.getElementById("progressBar");
+    let active = 0;
+
+    slides.forEach((slide, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = String(index + 1).padStart(2, "0");
+      btn.setAttribute("aria-label", `跳到第 ${index + 1} 页：${slide.dataset.title}`);
+      btn.addEventListener("click", () => go(index));
+      hud.appendChild(btn);
+    });
+
+    const hudButtons = [...hud.querySelectorAll("button")];
+
+    function go(index) {
+      const next = Math.max(0, Math.min(slides.length - 1, index));
+      slides[next].scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function animateCounts(slide) {
+      slide.querySelectorAll("[data-count]").forEach((node) => {
+        if (node.dataset.done) return;
+        node.dataset.done = "1";
+        const target = Number(node.dataset.count);
+        const suffix = target === 10 ? "" : "";
+        const start = performance.now();
+        const duration = 820;
+        function tick(now) {
+          const t = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const value = Math.round(target * eased);
+          node.textContent = target === 3 ? "2-" + value : String(value) + suffix;
+          if (t < 1) requestAnimationFrame(tick);
+          else node.textContent = target === 3 ? "2-3" : target === 10 ? "7-10" : String(target);
+        }
+        requestAnimationFrame(tick);
+      });
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const index = slides.indexOf(entry.target);
+        if (entry.isIntersecting) {
+          active = index;
+          entry.target.classList.add("is-visible");
+          hudButtons.forEach((button, i) => button.classList.toggle("active", i === active));
+          bar.style.width = `${((active + 1) / slides.length) * 100}%`;
+          animateCounts(entry.target);
+        }
+      });
+    }, { threshold: 0.55 });
+
+    slides.forEach((slide) => observer.observe(slide));
+
+    window.addEventListener("keydown", (event) => {
+      const keys = ["ArrowDown", "ArrowRight", "PageDown", " ", "ArrowUp", "ArrowLeft", "PageUp"];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(event.key)) go(active + 1);
+      else go(active - 1);
+    });
+  </script>
+</body>
+</html>
